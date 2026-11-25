@@ -1,0 +1,842 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Networking 101: a beginner slide deck about computer networks and how to troubleshoot them, built from an LLM wiki.">
+<title>Networking 101</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #f7f8fa;
+  --surface: #ffffff;
+  --text: #1b1f24;
+  --muted: #5a6470;
+  --line: #c9d0d8;
+  --accent: #0b5cad;
+  --accent-soft: #e3eefa;
+  --warn-soft: #fff4d6;
+  --code-bg: #eef1f4;
+  --focus: #c2410c;
+  --diag-fill: #e3eefa;
+  --diag-fill-2: #e7f5ea;
+  --diag-stroke: #2c3e50;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #12161b;
+    --surface: #1b2128;
+    --text: #e8ecf0;
+    --muted: #a7b1bc;
+    --line: #3a4552;
+    --accent: #7cb8ff;
+    --accent-soft: #1d3550;
+    --warn-soft: #3b3215;
+    --code-bg: #242c35;
+    --focus: #ffb27a;
+    --diag-fill: #1d3550;
+    --diag-fill-2: #1e3a28;
+    --diag-stroke: #cfd8e3;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 400 clamp(1rem, 0.85rem + 0.6vw, 1.3rem)/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  display: flex;
+  flex-direction: column;
+}
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 1rem; top: 1rem; z-index: 10; background: var(--surface); padding: .5rem 1rem; }
+main { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+.slide {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  padding: clamp(1rem, 3vw, 3rem) clamp(1rem, 5vw, 5rem) 0.75rem;
+  overflow-y: auto;
+  background: var(--bg);
+}
+.slide[hidden] { display: none; }
+.slide > .content { flex: 1; max-width: 72rem; width: 100%; margin: 0 auto; }
+@media (prefers-reduced-motion: no-preference) {
+  .slide.enter { animation: slide-in .25s ease-out; }
+  @keyframes slide-in { from { opacity: 0; translate: 1.5rem 0; } }
+}
+h1, h2 { line-height: 1.2; margin: 0 0 .75em; text-wrap: balance; }
+h1 { font-size: clamp(2.2rem, 1.5rem + 4vw, 4.5rem); color: var(--accent); }
+h2 { font-size: clamp(1.5rem, 1.1rem + 1.8vw, 2.5rem); }
+h3 { font-size: 1.05em; margin: 0 0 .3em; color: var(--accent); }
+p { margin: 0 0 .7em; }
+ul, ol { margin: 0 0 .7em; padding-left: 1.3em; }
+li { margin-bottom: .35em; }
+a { color: var(--accent); }
+code, kbd { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .9em; background: var(--code-bg); padding: .05em .3em; border-radius: 4px; }
+table { border-collapse: collapse; width: 100%; margin-bottom: .8em; font-size: .9em; }
+th, td { border: 1px solid var(--line); padding: .35em .55em; text-align: left; vertical-align: top; }
+th { background: var(--accent-soft); }
+.lead { font-size: 1.2em; color: var(--muted); }
+.grid2 { display: grid; gap: 1rem 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); align-items: start; }
+.cards { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: .8rem 1rem; }
+.card p { margin: 0 0 .3em; font-size: .92em; }
+.aid { background: var(--warn-soft); border-left: 4px solid var(--focus); padding: .5rem .8rem; border-radius: 6px; font-size: .92em; }
+.aid strong { display: block; font-size: .85em; text-transform: uppercase; letter-spacing: .04em; }
+.gap { color: var(--muted); font-style: italic; }
+dl.terms { display: grid; grid-template-columns: max-content 1fr; gap: .25em 1em; font-size: .9em; margin: 0; }
+dl.terms dt { font-weight: 700; }
+dl.terms dd { margin: 0; }
+ol.sources { columns: 2 22rem; font-size: .78em; padding-left: 1.6em; }
+ol.sources li { break-inside: avoid; }
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: .4rem .8rem; margin-bottom: .5rem; }
+summary { cursor: pointer; font-weight: 600; }
+figure { margin: 0 0 1rem; }
+figcaption { font-size: .85em; color: var(--muted); margin-top: .3rem; }
+svg.diagram { width: 100%; height: auto; max-height: 52vh; display: block; }
+svg .box { fill: var(--diag-fill); stroke: var(--diag-stroke); stroke-width: 2; }
+svg .box2 { fill: var(--diag-fill-2); stroke: var(--diag-stroke); stroke-width: 2; }
+svg .wire { stroke: var(--diag-stroke); stroke-width: 2.5; fill: none; }
+svg .radio { stroke: var(--diag-stroke); stroke-width: 2.5; fill: none; stroke-dasharray: 6 5; }
+svg text { fill: var(--text); font: 16px system-ui, sans-serif; }
+svg text.small { font-size: 13px; fill: var(--muted); }
+svg text.num { font-weight: 700; fill: var(--accent); }
+.slide > footer.wiki {
+  max-width: 72rem; width: 100%; margin: .75rem auto 0;
+  font-size: .75rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: .4rem;
+}
+.slide > footer.wiki a { margin-right: .6em; }
+nav.controls {
+  display: flex; align-items: center; gap: .75rem; justify-content: center;
+  padding: .5rem 1rem; background: var(--surface); border-top: 1px solid var(--line);
+}
+nav.controls button {
+  font: inherit; font-size: 1rem; min-width: 2.75rem; min-height: 2.75rem; padding: 0 1rem;
+  border-radius: 8px; border: 1px solid var(--line); background: var(--accent-soft); color: var(--text); cursor: pointer;
+}
+nav.controls button:disabled { opacity: .45; cursor: default; }
+#counter { min-width: 6rem; text-align: center; font-variant-numeric: tabular-nums; }
+.progress { height: 6px; background: var(--line); }
+.progress > div { height: 100%; width: 0; background: var(--accent); }
+@media (prefers-reduced-motion: no-preference) {
+  .progress > div { transition: width .2s ease-out; }
+}
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 3px; }
+.slide:focus { outline: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 40rem) {
+  dl.terms { grid-template-columns: 1fr; }
+  dl.terms dd { margin-bottom: .4em; }
+  table { font-size: .82em; }
+}
+@media print {
+  @page { size: landscape; margin: 12mm; }
+  body { display: block; height: auto; background: #fff; color: #000; }
+  main { position: static; }
+  .slide, .slide[hidden] { display: flex; position: static; overflow: visible; min-height: auto; break-after: page; page-break-after: always; animation: none; }
+  .slide:last-child { break-after: auto; page-break-after: auto; }
+  nav.controls, .progress, .skip { display: none; }
+  details > *:not(summary) { display: block; }
+  svg.diagram { max-height: 60vh; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#controls">Skip to slide controls</a>
+<div class="progress" aria-hidden="true"><div id="bar"></div></div>
+<main id="deck" aria-roledescription="slide deck" aria-label="Networking 101">
+
+<!-- 1 -->
+<section class="slide" aria-roledescription="slide" aria-labelledby="t1" data-wiki="overview">
+  <div class="content">
+    <h1 id="t1">Networking 101</h1>
+    <p class="lead">How computers talk to each other, and what to do when they stop.</p>
+    <p>A course for complete beginners. No experience needed.</p>
+    <p>Move with the arrow keys, <kbd>Space</kbd>, <kbd>Page Up</kbd>/<kbd>Page Down</kbd>, a swipe, or the buttons at the bottom.</p>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="slide" aria-roledescription="slide" aria-labelledby="t2" data-wiki="overview" hidden>
+  <div class="content">
+    <h2 id="t2">What you will learn</h2>
+    <ol>
+      <li><a href="#3">What a network is</a>: devices, cables and Wi-Fi.</li>
+      <li><a href="#9">Core ideas</a>: addresses, automatic setup, names, ports, layers, and a web page request.</li>
+      <li><a href="#20">How to troubleshoot</a>: a method and the tools.</li>
+      <li><a href="#25">Common problems</a> and how to fix them.</li>
+    </ol>
+    <p>At the end: a <a href="#28">quiz</a>, a <a href="#29">glossary</a> and the <a href="#31">sources</a>.</p>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="slide" aria-roledescription="slide" aria-labelledby="t3" data-wiki="concepts/network-basics" hidden>
+  <div class="content">
+    <h2 id="t3">What is a network?</h2>
+    <ul>
+      <li>A network connects computers, phones, printers and other devices so they can exchange data.</li>
+      <li>Each connected device is a <strong>host</strong>.</li>
+      <li>Hosts follow <strong>protocols</strong>. A protocol is a set of agreed rules.</li>
+      <li>Devices connect with a cable (usually Ethernet) or without one (Wi-Fi, Bluetooth).</li>
+      <li>Each host has a network address. People use names instead. A name service (DNS) turns names into addresses.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="slide" aria-roledescription="slide" aria-labelledby="t4" data-wiki="concepts/network-basics" hidden>
+  <div class="content">
+    <h2 id="t4">Small and large networks</h2>
+    <table>
+      <thead><tr><th scope="col">Name</th><th scope="col">Size</th></tr></thead>
+      <tbody>
+        <tr><td>PAN (personal area network)</td><td>Around one person, about 10 m</td></tr>
+        <tr><td>LAN (local area network)</td><td>A limited area, like a home</td></tr>
+        <tr><td>WAN (wide area network)</td><td>A city or a country</td></tr>
+        <tr><td>Internet</td><td>The largest network of networks</td></tr>
+      </tbody>
+    </table>
+    <ul>
+      <li>Internet Service Providers (<strong>ISPs</strong>) link the networks together.</li>
+      <li>The Internet is the infrastructure. The Web is one service on it. Email is another.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="slide" aria-roledescription="slide" aria-labelledby="t5" data-wiki="concepts/network-basics" hidden>
+  <div class="content">
+    <h2 id="t5">Data travels in packets</h2>
+    <div class="grid2">
+      <ul>
+        <li>In most modern networks, data travels in small pieces called <strong>packets</strong>.</li>
+        <li>A packet has a <strong>header</strong> (addresses, packet number, total number of packets) and a <strong>payload</strong> (the data).</li>
+        <li>Packets can arrive out of order. The receiver uses the headers to put them back in order.</li>
+        <li>A lost packet can be sent again on its own.</li>
+      </ul>
+      <figure>
+        <svg class="diagram" viewBox="0 0 420 120" role="img" aria-labelledby="pk-t">
+          <title id="pk-t">A packet: a small header followed by a larger payload.</title>
+          <rect class="box" x="10" y="20" width="150" height="70" rx="6"/>
+          <rect class="box2" x="160" y="20" width="250" height="70" rx="6"/>
+          <text x="85" y="52" text-anchor="middle">Header</text>
+          <text x="85" y="74" text-anchor="middle" class="small">addresses, number</text>
+          <text x="285" y="60" text-anchor="middle">Payload (the data)</text>
+        </svg>
+        <figcaption>One packet.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section class="slide" aria-roledescription="slide" aria-labelledby="t6" data-wiki="concepts/network-devices" hidden>
+  <div class="content">
+    <h2 id="t6">The boxes that build a network</h2>
+    <dl class="terms">
+      <dt>NIC</dt><dd>Network card. Connects one computer to the cable or radio.</dd>
+      <dt>Switch</dt><dd>Connects devices inside one local network. Sends each message only to the right device.</dd>
+      <dt>Router</dt><dd>Connects different networks and forwards packets between them.</dd>
+      <dt>Access point</dt><dd>Lets devices join the network without cables.</dd>
+      <dt>Modem</dt><dd>Converts signals for the telephone or cable line, and back.</dd>
+      <dt>Firewall</dt><dd>Enforces security rules between your network and the Internet.</dd>
+    </dl>
+  </div>
+</section>
+
+<!-- 7 -->
+<section class="slide" aria-roledescription="slide" aria-labelledby="t7" data-wiki="concepts/network-devices concepts/wifi-vs-ethernet" hidden>
+  <div class="content">
+    <h2 id="t7">A home network</h2>
+    <figure>
+      <svg class="diagram" viewBox="0 0 860 300" role="img" aria-labelledby="home-t home-d">
+        <title id="home-t">Home network topology</title>
+        <desc id="home-d">A laptop and a phone connect by Wi-Fi, and a desktop connects by Ethernet cable, to one home box. The home box contains an access point, a switch, a router and a modem. The modem connects to the ISP, and the ISP connects to the Internet.</desc>
+        <rect class="box" x="10" y="20" width="130" height="50" rx="8"/><text x="75" y="51" text-anchor="middle">Laptop</text>
+        <rect class="box" x="10" y="125" width="130" height="50" rx="8"/><text x="75" y="156" text-anchor="middle">Phone</text>
+        <rect class="box" x="10" y="230" width="130" height="50" rx="8"/><text x="75" y="261" text-anchor="middle">Desktop</text>
+        <path class="radio" d="M140 45 L260 110"/>
+        <path class="radio" d="M140 150 L260 150"/>
+        <path class="wire" d="M140 255 L260 190"/>
+        <text x="175" y="68" class="small">Wi-Fi</text>
+        <text x="175" y="142" class="small">Wi-Fi</text>
+        <text x="160" y="250" class="small">Ethernet cable</text>
+        <rect class="box2" x="260" y="60" width="300" height="180" rx="10"/>
+        <text x="410" y="85" text-anchor="middle">Home box</text>
+        <rect class="box" x="275" y="100" width="130" height="50" rx="6"/><text x="340" y="131" text-anchor="middle">Access point</text>
+        <rect class="box" x="415" y="100" width="130" height="50" rx="6"/><text x="480" y="131" text-anchor="middle">Switch</text>
+        <rect class="box" x="275" y="170" width="130" height="50" rx="6"/><text x="340" y="201" text-anchor="middle">Router</text>
+        <rect class="box" x="415" y="170" width="130" height="50" rx="6"/><text x="480" y="201" text-anchor="middle">Modem</text>
+        <path class="wire" d="M560 150 L640 150"/>
+        <rect class="box" x="640" y="125" width="80" height="50" rx="8"/><text x="680" y="156" text-anchor="middle">ISP</text>
+        <path class="wire" d="M720 150 L760 150"/>
+        <ellipse class="box2" cx="805" cy="150" rx="50" ry="40"/><text x="805" y="156" text-anchor="middle">Internet</text>
+      </svg>
+      <figcaption>The home "router" box is often a switch, router and modem in one device. Many also include a Wi-Fi access point.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- 8 -->
+<section class="slide" aria-roledescription="slide" aria-labelledby="t8" data-wiki="concepts/wifi-vs-ethernet" hidden>
+  <div class="content">
+    <h2 id="t8">Wi-Fi vs Ethernet</h2>
+    <table>
+      <thead><tr><th scope="col"></th><th scope="col">Ethernet (cable)</th><th scope="col">Wi-Fi (radio)</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Errors</th><td>Very few</td><td>Much interference</td></tr>
+        <tr><th scope="row">Speed</th><td>Consistent</td><td>Drops with distance</td></tr>
+        <tr><th scope="row">Range</th><td>Cable length</td><td>About 20 m indoors</td></tr>
+      </tbody>
+    </table>
+    <ul>
+      <li>Wi-Fi uses radio frequency bands. 2.4 GHz: longer range, more crowded. 5 GHz: shorter range, more capacity.</li>
+      <li>Distance, walls, metal and (on 2.4 GHz) microwave ovens weaken Wi-Fi.</li>
+      <li>Unreliable Wi-Fi? Test with a cable.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 9 -->
+<section class="slide" aria-roledescription="slide" aria-labelledby="t9" data-wiki="concepts/ip-addressing" hidden>
+  <div class="content">
+    <h2 id="t9">IP addresses</h2>
+    <ul>
+      <li>An <strong>IP address</strong> identifies a device on a network, like a street address.</li>
+      <li>Routers use IP addresses to move packets between networks.</li>
+      <li>Two devices on the same network must not share an address.</li>
+      <li><strong>IPv4</strong>: four numbers with dots, like <code>192.0.2.172</code>. Only about 4.3 billion exist.</li>
+      <li><strong>IPv6</strong>: the newer, longer form, like <code>2001:db8::8a2e:370:7334</code>.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="slide" aria-roledescription="slide" aria-labelledby="t10" data-wiki="concepts/ip-addressing concepts/nat" hidden>
+  <div class="content">
+    <h2 id="t10">Private, public and NAT</h2>
+    <ul>
+      <li><strong>Private</strong> addresses start with <code>10.</code>, <code>172.16.</code> to <code>172.31.</code>, or <code>192.168.</code>. They do not work on the public Internet.</li>
+      <li>A <strong>public</strong> address works on the Internet. Most ISPs give a home only one.</li>
+      <li><strong>NAT</strong> (network address translation) lets all home devices share that one public address.</li>
+      <li><code>127.0.0.1</code> (loopback) means "this device itself".</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 11 -->
+<section class="slide" aria-roledescription="slide" aria-labelledby="t11" data-wiki="concepts/subnet-mask-and-default-gateway" hidden>
+  <div class="content">
+    <h2 id="t11">Subnet mask and default gateway</h2>
+    <ul>
+      <li>An IP address has a <strong>network part</strong> and a <strong>host part</strong>.</li>
+      <li>The <strong>subnet mask</strong> shows which part is which. <code>192.0.2.130</code> with mask <code>255.255.255.0</code>: network <code>192.0.2.0</code>, host <code>130</code>. Short form: <code>/24</code>.</li>
+      <li>Same network: the packet goes directly. Other network: it goes to a router.</li>
+      <li>That router is the <strong>default gateway</strong>. At home, it is the home router.</li>
+      <li>Gateway unreachable? Then the Internet is unreachable too.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 12 -->
+<section class="slide" aria-roledescription="slide" aria-labelledby="t12" data-wiki="concepts/mac-addresses-and-arp" hidden>
+  <div class="content">
+    <h2 id="t12">MAC addresses and ARP</h2>
+    <ul>
+      <li>Each network card has a hardware address, the <strong>MAC address</strong>.</li>
+      <li>The IP address says where the device is. The MAC address delivers data inside the local network.</li>
+      <li><strong>ARP</strong> (Address Resolution Protocol) finds the MAC address for an IPv4 address.</li>
+      <li>The device asks all local devices: "Who has this IP?" The owner replies with its MAC address.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 13 -->
+<section class="slide" aria-roledescription="slide" aria-labelledby="t13" data-wiki="concepts/dhcp concepts/ip-addressing" hidden>
+  <div class="content">
+    <h2 id="t13">DHCP: automatic setup</h2>
+    <ul>
+      <li><strong>DHCP</strong> (Dynamic Host Configuration Protocol) gives a device its IP address, subnet mask, default gateway and DNS servers.</li>
+      <li>Four steps: Discover, Offer, Request, Acknowledge ("DORA").</li>
+      <li>The address is only lent, for a time called the <strong>lease</strong>.</li>
+      <li>No DHCP answer? An IPv4 device can give itself a <code>169.254.x.x</code> address. That address cannot reach the Internet.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 14 -->
+<section class="slide" aria-roledescription="slide" aria-labelledby="t14" data-wiki="concepts/dns" hidden>
+  <div class="content">
+    <h2 id="t14">DNS: names to addresses</h2>
+    <ul>
+      <li><strong>DNS</strong> (Domain Name System) turns names like <code>developer.mozilla.org</code> into IP addresses. It is the "phone book" of the Internet.</li>
+      <li>Your device asks its <strong>resolver</strong>, a DNS server that finds the answer for you.</li>
+      <li>The resolver asks other servers when needed: root, then <code>.org</code>, then the domain's own server.</li>
+      <li>Answers are kept for a set time, the <strong>TTL</strong> (time to live).</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 15 -->
+<section class="slide" aria-roledescription="slide" aria-labelledby="t15" data-wiki="concepts/ports-tcp-udp" hidden>
+  <div class="content">
+    <h2 id="t15">Ports, TCP and UDP</h2>
+    <div class="grid2">
+      <ul>
+        <li>A <strong>port</strong> number finds the program.</li>
+        <li>Ports: 53 DNS, 80 web (HTTP), 443 secure web (HTTPS).</li>
+        <li><strong>TCP</strong> connects first and resends lost data.</li>
+        <li><strong>UDP</strong> has no connection and no delivery guarantee.</li>
+      </ul>
+      <p class="aid"><strong>Teaching aid (not from a source)</strong>TCP is like a phone call: you connect first, and both sides confirm what they heard. UDP is like posting postcards: quick, but with no delivery receipt.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 16 -->
+<section class="slide" aria-roledescription="slide" aria-labelledby="t16" data-wiki="concepts/layered-models" hidden>
+  <div class="content">
+    <h2 id="t16">Layers, kept simple</h2>
+    <div class="grid2">
+      <ul>
+        <li>Networking is split into <strong>layers</strong>. Each layer does one job and uses the layer below.</li>
+        <li>When you send, data goes down and each layer adds its own header. This wrapping is <strong>encapsulation</strong>.</li>
+        <li>OSI (7 layers) is a teaching model. TCP/IP (4 layers) is what the Internet uses.</li>
+        <li>Layers give an order for troubleshooting.</li>
+      </ul>
+      <figure>
+        <svg class="diagram" viewBox="0 0 440 370" role="img" aria-labelledby="ly-t ly-d">
+          <title id="ly-t">Layer stack: OSI next to TCP/IP</title>
+          <desc id="ly-d">OSI layers 5, 6 and 7 match the TCP/IP application layer, for example HTTP. OSI layer 4 matches transport, TCP and UDP. OSI layer 3 matches internet, IP. OSI layers 2 and part of 1 match link, Ethernet and Wi-Fi.</desc>
+          <text x="90" y="18" text-anchor="middle" class="small">OSI</text>
+          <text x="320" y="18" text-anchor="middle" class="small">TCP/IP</text>
+          <rect class="box" x="10" y="25" width="160" height="40" rx="4"/><text x="90" y="50" text-anchor="middle">7 Application</text>
+          <rect class="box" x="10" y="70" width="160" height="40" rx="4"/><text x="90" y="95" text-anchor="middle">6 Presentation</text>
+          <rect class="box" x="10" y="115" width="160" height="40" rx="4"/><text x="90" y="140" text-anchor="middle">5 Session</text>
+          <rect class="box" x="10" y="160" width="160" height="40" rx="4"/><text x="90" y="185" text-anchor="middle">4 Transport</text>
+          <rect class="box" x="10" y="205" width="160" height="40" rx="4"/><text x="90" y="230" text-anchor="middle">3 Network</text>
+          <rect class="box" x="10" y="250" width="160" height="40" rx="4"/><text x="90" y="275" text-anchor="middle">2 Data link</text>
+          <rect class="box" x="10" y="295" width="160" height="40" rx="4"/><text x="90" y="320" text-anchor="middle">1 Physical</text>
+          <rect class="box2" x="230" y="25" width="200" height="130" rx="4"/><text x="330" y="85" text-anchor="middle">Application</text><text x="330" y="107" text-anchor="middle" class="small">HTTP, DNS, DHCP</text>
+          <rect class="box2" x="230" y="160" width="200" height="40" rx="4"/><text x="330" y="185" text-anchor="middle">Transport: TCP, UDP</text>
+          <rect class="box2" x="230" y="205" width="200" height="40" rx="4"/><text x="330" y="230" text-anchor="middle">Internet: IP</text>
+          <rect class="box2" x="230" y="250" width="200" height="65" rx="4"/><text x="330" y="276" text-anchor="middle">Link</text><text x="330" y="298" text-anchor="middle" class="small">Ethernet, Wi-Fi</text>
+          <text x="220" y="362" text-anchor="middle" class="small">Sending: down the stack. Receiving: up.</text>
+        </svg>
+        <figcaption>Session (5) opens and closes sessions. Presentation (6) handles formats and encryption.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- 17 -->
+<section class="slide" aria-roledescription="slide" aria-labelledby="t17" data-wiki="concepts/web-request-journey" hidden>
+  <div class="content">
+    <h2 id="t17">A web request, part 1: getting ready</h2>
+    <figure>
+      <svg class="diagram" viewBox="0 0 860 110" role="img" aria-labelledby="wj-t">
+        <title id="wj-t">The path of a web request: laptop, home router, ISP routers, web server. The numbers match the steps.</title>
+        <rect class="box" x="10" y="35" width="140" height="56" rx="8"/><text x="80" y="69" text-anchor="middle">Laptop</text>
+        <rect class="box2" x="230" y="35" width="160" height="56" rx="8"/><text x="310" y="69" text-anchor="middle">Home router</text>
+        <rect class="box" x="470" y="35" width="160" height="56" rx="8"/><text x="550" y="69" text-anchor="middle">ISP routers</text>
+        <rect class="box2" x="710" y="35" width="140" height="56" rx="8"/><text x="780" y="69" text-anchor="middle">Web server</text>
+        <path class="wire" d="M150 63 L230 63 M390 63 L470 63 M630 63 L710 63"/>
+        <text x="80" y="24" text-anchor="middle" class="num">0 1 2 3 4 9</text>
+        <text x="310" y="24" text-anchor="middle" class="num">5</text>
+        <text x="550" y="24" text-anchor="middle" class="num">6</text>
+        <text x="780" y="24" text-anchor="middle" class="num">7 8</text>
+      </svg>
+    </figure>
+    <ol start="0">
+      <li>DHCP already gave the laptop its settings.</li>
+      <li>DNS finds the server's IP address.</li>
+      <li>The server is on another network, so the packets go to the gateway.</li>
+      <li>ARP finds the router's MAC address.</li>
+      <li>TCP connects to the server on port 443 (HTTPS).</li>
+    </ol>
+  </div>
+</section>
+
+<!-- 18 -->
+<section class="slide" aria-roledescription="slide" aria-labelledby="t17b" data-wiki="concepts/web-request-journey" hidden>
+  <div class="content">
+    <h2 id="t17b">A web request, part 2: there and back</h2>
+    <figure>
+      <svg class="diagram" viewBox="0 0 860 110" role="img" aria-labelledby="wj2-t">
+        <title id="wj2-t">The path of a web request: laptop, home router, ISP routers, web server. The numbers match the steps.</title>
+        <rect class="box" x="10" y="35" width="140" height="56" rx="8"/><text x="80" y="69" text-anchor="middle">Laptop</text>
+        <rect class="box2" x="230" y="35" width="160" height="56" rx="8"/><text x="310" y="69" text-anchor="middle">Home router</text>
+        <rect class="box" x="470" y="35" width="160" height="56" rx="8"/><text x="550" y="69" text-anchor="middle">ISP routers</text>
+        <rect class="box2" x="710" y="35" width="140" height="56" rx="8"/><text x="780" y="69" text-anchor="middle">Web server</text>
+        <path class="wire" d="M150 63 L230 63 M390 63 L470 63 M630 63 L710 63"/>
+        <text x="80" y="24" text-anchor="middle" class="num">0 1 2 3 4 9</text>
+        <text x="310" y="24" text-anchor="middle" class="num">5</text>
+        <text x="550" y="24" text-anchor="middle" class="num">6</text>
+        <text x="780" y="24" text-anchor="middle" class="num">7 8</text>
+      </svg>
+    </figure>
+    <ol start="5">
+      <li>NAT: the home router puts its public address on the packets.</li>
+      <li>ISP routers carry the packets, network by network.</li>
+      <li>The browser sends an HTTP request, for example <code>GET</code>.</li>
+      <li>The server replies "200 OK" (success) and sends the page in packets.</li>
+      <li>The browser puts the packets in order and shows the page.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- 19 -->
+<section class="slide" aria-roledescription="slide" aria-labelledby="t18" data-wiki="concepts/proxy-and-vpn concepts/captive-portal" hidden>
+  <div class="content">
+    <h2 id="t18">Things in the middle</h2>
+    <div class="cards">
+      <div class="card"><h3>Proxy</h3><p>A middleman between your device and the server. A wrong proxy setting can break sites and logins.</p></div>
+      <div class="card"><h3>VPN</h3><p>A virtual private network sends your traffic through a tunnel. Encryption keeps it private. Without split tunneling, traffic generally goes through the VPN server.</p></div>
+      <div class="card"><h3>Captive portal</h3><p>A login or terms page on hotel and public Wi-Fi. Secure (HTTPS) pages can fail until you log in.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 20 -->
+<section class="slide" aria-roledescription="slide" aria-labelledby="t19" data-wiki="troubleshooting/bottom-up-method" hidden>
+  <div class="content">
+    <h2 id="t19">Troubleshooting: climb the ladder</h2>
+    <div class="grid2">
+      <ul>
+        <li>Check one layer at a time. Start at the bottom (the cable) and work up to the app.</li>
+        <li>Stop at the first rung that fails. The problem is at that layer or below it.</li>
+        <li>This "bottom-up" method suits beginners. It can be slow in large networks.</li>
+      </ul>
+      <figure>
+        <svg class="diagram" viewBox="0 0 400 380" role="img" aria-labelledby="ld-t ld-d">
+          <title id="ld-t">The troubleshooting ladder</title>
+          <desc id="ld-d">Seven rungs from bottom to top: 1 connected, 2 right network, 3 valid settings, 4 gateway reachable, 5 Internet by IP, 6 names work, 7 app works.</desc>
+          <path class="wire" d="M30 10 L30 370 M370 10 L370 370"/>
+          <g>
+            <rect class="box2" x="30" y="15" width="340" height="40"/><text x="200" y="41" text-anchor="middle">7 Does the app work?</text>
+            <rect class="box2" x="30" y="66" width="340" height="40"/><text x="200" y="92" text-anchor="middle">6 Do names work?</text>
+            <rect class="box" x="30" y="117" width="340" height="40"/><text x="200" y="143" text-anchor="middle">5 Internet by IP address?</text>
+            <rect class="box" x="30" y="168" width="340" height="40"/><text x="200" y="194" text-anchor="middle">4 Gateway reachable?</text>
+            <rect class="box" x="30" y="219" width="340" height="40"/><text x="200" y="245" text-anchor="middle">3 Valid IP settings?</text>
+            <rect class="box" x="30" y="270" width="340" height="40"/><text x="200" y="296" text-anchor="middle">2 On the right network?</text>
+            <rect class="box" x="30" y="321" width="340" height="40"/><text x="200" y="347" text-anchor="middle">1 Connected at all?</text>
+          </g>
+        </svg>
+        <figcaption>Start at rung 1.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- 21 -->
+<section class="slide" aria-roledescription="slide" aria-labelledby="t22" data-wiki="troubleshooting/tools" hidden>
+  <div class="content">
+    <h2 id="t22">Tools 1: settings and ping</h2>
+    <table>
+      <thead><tr><th scope="col">Task</th><th scope="col">Windows</th><th scope="col">Linux</th><th scope="col">macOS</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">My settings</th><td><code>ipconfig /all</code></td><td><code>ip addr</code></td><td><code>ifconfig</code> (view only)</td></tr>
+        <tr><th scope="row">Reach a host</th><td><code>ping host</code></td><td><code>ping -c 4 host</code></td><td><code>ping host</code></td></tr>
+      </tbody>
+    </table>
+    <ul>
+      <li><code>ping</code> sends test messages. It shows the round-trip time (there and back) and the packet loss.</li>
+      <li>Windows sends 4. Linux keeps going until <kbd>Ctrl</kbd>+<kbd>C</kbd>.</li>
+      <li>"Request timed out" = no reply in time.</li>
+      <li>Ping by IP works, by name fails? Suspect DNS.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 22 -->
+<section class="slide" aria-roledescription="slide" aria-labelledby="t23" data-wiki="troubleshooting/tools" hidden>
+  <div class="content">
+    <h2 id="t23">Tools 2: path, names, connections</h2>
+    <table>
+      <thead><tr><th scope="col">Task</th><th scope="col">Windows</th><th scope="col">Linux</th><th scope="col">macOS</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Show the path</th><td><code>tracert host</code></td><td><code>traceroute host</code></td><td><code>traceroute host</code></td></tr>
+        <tr><th scope="row">Test DNS</th><td><code>nslookup name</code></td><td><code>dig name</code></td><td><code>dig name</code></td></tr>
+        <tr><th scope="row">List connections</th><td><code>netstat -an</code></td><td><code>ss -t -a</code></td><td class="gap">Not covered by current sources</td></tr>
+      </tbody>
+    </table>
+    <ul>
+      <li><code>tracert</code> lists each router (<strong>hop</strong>) on the path. A <code>*</code> means no reply. That is not always a fault.</li>
+      <li><code>nslookup name 1.1.1.1</code> asks another DNS server, to compare.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 23 -->
+<section class="slide" aria-roledescription="slide" aria-labelledby="t20" data-wiki="troubleshooting/bottom-up-method" hidden>
+  <div class="content">
+    <h2 id="t20">How to check each rung</h2>
+    <table>
+      <thead><tr><th scope="col">Rung</th><th scope="col">Check</th></tr></thead>
+      <tbody>
+        <tr><td>1 Connected</td><td>Wi-Fi on, airplane mode off, cable in.</td></tr>
+        <tr><td>2 Network</td><td>Forget the Wi-Fi and rejoin. Try a cable.</td></tr>
+        <tr><td>3 Settings</td><td><code>ipconfig /all</code> or <code>ip addr</code>. <code>169.254.x.x</code> = DHCP failed.</td></tr>
+        <tr><td>4 Gateway</td><td><code>ping</code> the gateway.</td></tr>
+        <tr><td>5 Internet</td><td><code>ping</code> a public IP. <code>tracert</code> or <code>traceroute</code>.</td></tr>
+        <tr><td>6 Names</td><td><code>ping</code> a name. <code>nslookup</code>.</td></tr>
+        <tr><td>7 App</td><td>Proxy, VPN, captive portal.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 24 -->
+<section class="slide" aria-roledescription="slide" aria-labelledby="t21" data-wiki="troubleshooting/bottom-up-method" hidden>
+  <div class="content">
+    <h2 id="t21">Other methods and good habits</h2>
+    <ul>
+      <li><strong>Top-down:</strong> start at the app.</li>
+      <li><strong>Divide and conquer:</strong> start in the middle with ping.</li>
+      <li><strong>Spot the differences:</strong> compare with a device that works.</li>
+      <li><strong>Move the problem:</strong> swap the cable, port or device.</li>
+      <li><strong>Habits:</strong> change one thing at a time. Write down what you found. Use a Windows network reset only as the last resort.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 25 -->
+<section class="slide" aria-roledescription="slide" aria-labelledby="t24" data-wiki="troubleshooting/common-issues" hidden>
+  <div class="content">
+    <h2 id="t24">Common issues 1 to 3</h2>
+    <div class="cards">
+      <div class="card"><h3>No connection</h3><p><b>Sign:</b> "Not connected", no Wi-Fi list.</p><p><b>Check:</b> Wi-Fi on? Airplane mode off?</p><p><b>Fix:</b> Restart modem and router (wait 30 s).</p></div>
+      <div class="card"><h3>Weak Wi-Fi</h3><p><b>Sign:</b> Low bars, drops.</p><p><b>Check:</b> Move closer. Try a cable.</p><p><b>Fix:</b> Try the other band. Use Ethernet.</p></div>
+      <div class="card"><h3>169.254.x.x</h3><p><b>Sign:</b> "No Internet".</p><p><b>Cause:</b> DHCP did not answer.</p><p><b>Fix:</b> <code>ipconfig /release</code>, <code>ipconfig /renew</code>. Restart the router.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 26 -->
+<section class="slide" aria-roledescription="slide" aria-labelledby="t25" data-wiki="troubleshooting/common-issues" hidden>
+  <div class="content">
+    <h2 id="t25">Common issues 4 to 6</h2>
+    <div class="cards">
+      <div class="card"><h3>DNS failure</h3><p><b>Sign:</b> Ping by IP works, by name fails.</p><p><b>Check:</b> <code>nslookup example.com</code></p><p><b>Fix:</b> <code>ipconfig /flushdns</code> clears stored DNS answers. Try another DNS server.</p></div>
+      <div class="card"><h3>IP conflict</h3><p><b>Sign:</b> Address conflict warning.</p><p><b>Cause:</b> Two devices, one address.</p><p><b>Fix:</b> Set devices to get an address automatically.</p></div>
+      <div class="card"><h3>Gateway unreachable</h3><p><b>Sign:</b> Gateway ping times out.</p><p><b>Check:</b> <code>ipconfig</code> shows the gateway.</p><p><b>Fix:</b> Test with a cable. Restart the router.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 27 -->
+<section class="slide" aria-roledescription="slide" aria-labelledby="t26" data-wiki="troubleshooting/common-issues" hidden>
+  <div class="content">
+    <h2 id="t26">Common issues 7 to 9</h2>
+    <div class="cards">
+      <div class="card"><h3>Slow network</h3><p><b>Cause:</b> Too much traffic, weak Wi-Fi, big downloads.</p><p><b>Check:</b> <code>ping</code> times; <code>tracert</code> per hop.</p><p><b>Fix:</b> Stop big downloads. Use Ethernet.</p></div>
+      <div class="card"><h3>Captive portal</h3><p><b>Sign:</b> Connected, but pages fail.</p><p><b>Fix:</b> Open the login page and accept the terms.</p></div>
+      <div class="card"><h3>Proxy or VPN</h3><p><b>Sign:</b> Sites fail, network looks fine.</p><p><b>Fix:</b> Turn off manual proxy settings. Disconnect the VPN.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 28 -->
+<section class="slide" aria-roledescription="slide" aria-labelledby="t27" data-wiki="concepts/network-devices concepts/dhcp concepts/dns concepts/ports-tcp-udp troubleshooting/bottom-up-method" hidden>
+  <div class="content">
+    <h2 id="t27">Recap quiz</h2>
+    <details><summary>1. Which device connects different networks?</summary><p>A router.</p></details>
+    <details><summary>2. Your laptop has the address 169.254.10.5. What failed?</summary><p>DHCP. No DHCP server answered.</p></details>
+    <details><summary>3. Ping by IP works, ping by name fails. What do you suspect?</summary><p>DNS (name resolution).</p></details>
+    <details><summary>4. Which port does HTTPS use?</summary><p>443.</p></details>
+    <details><summary>5. TCP or UDP: which one resends lost data?</summary><p>TCP.</p></details>
+    <details><summary>6. Bottom-up method: where do you start?</summary><p>At the bottom: is the device connected at all?</p></details>
+  </div>
+</section>
+
+<!-- 29 -->
+<section class="slide" aria-roledescription="slide" aria-labelledby="t29" data-wiki="concepts/network-devices concepts/ip-addressing concepts/dhcp concepts/dns concepts/mac-addresses-and-arp concepts/layered-models concepts/captive-portal concepts/subnet-mask-and-default-gateway troubleshooting/tools" hidden>
+  <div class="content">
+    <h2 id="t29">Glossary A to I</h2>
+    <dl class="terms">
+      <dt>Access point</dt><dd>Lets devices join the network without cables.</dd>
+      <dt>APIPA</dt><dd>Windows name for a self-given 169.254.x.x address.</dd>
+      <dt>ARP</dt><dd>Finds the MAC address for an IPv4 address.</dd>
+      <dt>Captive portal</dt><dd>Login page before full access on a public network.</dd>
+      <dt>Default gateway</dt><dd>The router for traffic that leaves your subnet.</dd>
+      <dt>DHCP</dt><dd>Gives devices their network settings automatically.</dd>
+      <dt>DNS</dt><dd>Turns names into IP addresses.</dd>
+      <dt>Encapsulation</dt><dd>Each layer wraps data with its own header.</dd>
+      <dt>Firewall</dt><dd>Enforces security rules between networks.</dd>
+      <dt>Hop</dt><dd>One router on the path.</dd>
+      <dt>IP address</dt><dd>Identifies a device on an IP network.</dd>
+    </dl>
+  </div>
+</section>
+
+<!-- 30 -->
+<section class="slide" aria-roledescription="slide" aria-labelledby="t30" data-wiki="concepts/network-basics concepts/mac-addresses-and-arp concepts/nat concepts/ports-tcp-udp concepts/proxy-and-vpn concepts/subnet-mask-and-default-gateway concepts/network-devices troubleshooting/common-issues" hidden>
+  <div class="content">
+    <h2 id="t30">Glossary L to W</h2>
+    <dl class="terms">
+      <dt>LAN / WAN</dt><dd>Local area network / wide area network.</dd>
+      <dt>Latency</dt><dd>How long data takes to travel.</dd>
+      <dt>MAC address</dt><dd>Hardware address of a network card.</dd>
+      <dt>NAT</dt><dd>Lets many devices share one public address.</dd>
+      <dt>Packet</dt><dd>A small piece of data with a header.</dd>
+      <dt>Port</dt><dd>A number that finds the program on a device.</dd>
+      <dt>Protocol</dt><dd>A set of agreed rules.</dd>
+      <dt>Proxy</dt><dd>A middleman between you and the server.</dd>
+      <dt>Router</dt><dd>Forwards packets between networks.</dd>
+      <dt>Subnet mask</dt><dd>Shows the network part of an address.</dd>
+      <dt>Switch</dt><dd>Connects devices in one local network.</dd>
+      <dt>TCP / UDP</dt><dd>Connection, resends lost data / no connection, no guarantee.</dd>
+      <dt>VPN</dt><dd>Encrypted tunnel across a public network.</dd>
+    </dl>
+  </div>
+</section>
+
+<!-- 31 -->
+<section class="slide" aria-roledescription="slide" aria-labelledby="t31" data-wiki="index" hidden>
+  <div class="content">
+    <h2 id="t31">Sources</h2>
+    <p>Every fact in this deck comes from the project wiki. The wiki cites these sources.</p>
+    <ol class="sources">
+      <li><a href="https://www.cisco.com/c/en/us/solutions/small-business/resource-center/networking/networking-basics.html">Cisco: Networking Basics</a></li>
+      <li><a href="https://www.ciscopress.com/articles/article.asp?p=2273070&amp;seqNum=2">Cisco Press: Troubleshooting Methods</a></li>
+      <li><a href="https://man7.org/linux/man-pages/man8/ip.8.html">man7: ip(8)</a></li>
+      <li><a href="https://man7.org/linux/man-pages/man8/ping.8.html">man7: ping(8)</a></li>
+      <li><a href="https://man7.org/linux/man-pages/man8/ss.8.html">man7: ss(8)</a></li>
+      <li><a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Howto/Web_mechanics/How_does_the_Internet_work">MDN: How does the Internet work?</a></li>
+      <li><a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Web_standards/How_the_web_works">MDN: How the web works</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ipconfig">Microsoft: ipconfig</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netstat">Microsoft: netstat</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/nslookup">Microsoft: nslookup</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ping">Microsoft: ping</a></li>
+      <li><a href="https://support.microsoft.com/en-us/windows/fix-wi-fi-connection-issues-in-windows-9424a1f7-6a3b-65a6-4d78-7f07eee84d2c">Microsoft: Fix Wi-Fi connection issues</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/troubleshoot/windows-client/networking/tcp-ip-connectivity-issues-troubleshooting">Microsoft: TCP/IP connectivity issues</a></li>
+      <li><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/tracert">Microsoft: tracert</a></li>
+      <li><a href="https://www.rfc-editor.org/rfc/rfc1180.html">RFC 1180: A TCP/IP Tutorial</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/Address_Resolution_Protocol">Wikipedia: Address Resolution Protocol</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/Captive_portal">Wikipedia: Captive portal</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/Computer_network">Wikipedia: Computer network</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/Dynamic_Host_Configuration_Protocol">Wikipedia: DHCP</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/Dig_(command)">Wikipedia: dig</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/Domain_Name_System">Wikipedia: Domain Name System</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/Ifconfig">Wikipedia: ifconfig</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/Internet_protocol_suite">Wikipedia: Internet protocol suite</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/IP_address">Wikipedia: IP address</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/IPv6">Wikipedia: IPv6</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/Link-local_address">Wikipedia: Link-local address</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/Network_address_translation">Wikipedia: Network address translation</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/OSI_model">Wikipedia: OSI model</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/Ping_(networking_utility)">Wikipedia: Ping</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/Port_(computer_networking)">Wikipedia: Port</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/Private_network">Wikipedia: Private network</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/Proxy_server">Wikipedia: Proxy server</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/Subnet">Wikipedia: Subnet</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/Traceroute">Wikipedia: Traceroute</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/Virtual_private_network">Wikipedia: Virtual private network</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/Wi-Fi">Wikipedia: Wi-Fi</a></li>
+    </ol>
+    <p class="gap">Known wiki gaps: no macOS command to list connections; no coverage of WPA3 Wi-Fi security.</p>
+  </div>
+</section>
+
+</main>
+<nav class="controls" id="controls" aria-label="Slide controls" tabindex="-1">
+  <button type="button" id="prev" aria-label="Previous slide">&larr; Back</button>
+  <span id="counter" aria-live="polite">1 / 31</span>
+  <button type="button" id="next" aria-label="Next slide">Next &rarr;</button>
+</nav>
+<script>
+// Change OWNER to the GitHub account that hosts the repository.
+const WIKI_BASE = "https://github.com/OWNER/llm-wiki/blob/main/wiki/";
+
+const slides = Array.from(document.querySelectorAll(".slide"));
+const counter = document.getElementById("counter");
+const bar = document.getElementById("bar");
+const prevBtn = document.getElementById("prev");
+const nextBtn = document.getElementById("next");
+let current = -1;
+
+slides.forEach((slide) => {
+  const footer = document.createElement("footer");
+  footer.className = "wiki";
+  footer.append("Wiki: ");
+  for (const page of (slide.dataset.wiki || "").split(/\s+/).filter(Boolean)) {
+    const a = document.createElement("a");
+    a.href = WIKI_BASE + page + ".md";
+    a.textContent = page;
+    footer.append(a);
+  }
+  slide.append(footer);
+});
+
+function show(index, fromHash) {
+  index = Math.max(0, Math.min(slides.length - 1, index));
+  if (index === current) { return; }
+  if (current >= 0) {
+    slides[current].hidden = true;
+    slides[current].classList.remove("enter");
+  }
+  current = index;
+  const slide = slides[current];
+  slide.hidden = false;
+  slide.classList.add("enter");
+  slide.scrollTop = 0;
+  const n = current + 1;
+  counter.textContent = n + " / " + slides.length;
+  bar.style.width = (n / slides.length * 100) + "%";
+  prevBtn.disabled = current === 0;
+  nextBtn.disabled = current === slides.length - 1;
+  const title = slide.querySelector("h1, h2");
+  document.title = "Networking 101 - " + n + ": " + (title ? title.textContent : "");
+  if (!fromHash && location.hash !== "#" + n) { history.replaceState(null, "", "#" + n); }
+}
+
+function fromLocation() {
+  const n = parseInt(location.hash.slice(1), 10);
+  show(Number.isInteger(n) ? n - 1 : 0, true);
+}
+
+prevBtn.addEventListener("click", () => show(current - 1));
+nextBtn.addEventListener("click", () => show(current + 1));
+window.addEventListener("hashchange", fromLocation);
+
+document.addEventListener("keydown", (e) => {
+  if (e.altKey || e.ctrlKey || e.metaKey) { return; }
+  const tag = e.target.tagName;
+  const onControl = tag === "BUTTON" || tag === "SUMMARY" || tag === "A" || tag === "INPUT";
+  switch (e.key) {
+    case "ArrowRight": case "ArrowDown": case "PageDown":
+      e.preventDefault(); show(current + 1); break;
+    case "ArrowLeft": case "ArrowUp": case "PageUp":
+      e.preventDefault(); show(current - 1); break;
+    case " ":
+      if (onControl) { return; }
+      e.preventDefault(); show(current + (e.shiftKey ? -1 : 1)); break;
+    case "Home": e.preventDefault(); show(0); break;
+    case "End": e.preventDefault(); show(slides.length - 1); break;
+  }
+});
+
+let touchX = null, touchY = null;
+document.addEventListener("touchstart", (e) => {
+  touchX = e.changedTouches[0].clientX; touchY = e.changedTouches[0].clientY;
+}, { passive: true });
+document.addEventListener("touchend", (e) => {
+  if (touchX === null || touchY === null) { return; }
+  const dx = e.changedTouches[0].clientX - touchX;
+  const dy = e.changedTouches[0].clientY - touchY;
+  touchX = touchY = null;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { show(current + (dx < 0 ? 1 : -1)); }
+}, { passive: true });
+
+window.addEventListener("beforeprint", () => {
+  document.querySelectorAll("details").forEach((d) => { d.open = true; });
+});
+
+slides[0].hidden = true;
+fromLocation();
+if (!location.hash) { history.replaceState(null, "", "#1"); }
+</script>
+</body>
+</html>
