@@ -1,0 +1,8 @@
+# Known lint false positives: framing and navigation lines that state no networking fact.
+# Format: <page>: <full line, stripped>. An entry applies only while the line is unchanged.
+overview: This page is the entry point for complete beginners and for the agent that builds the "Networking 101" slide deck.
+overview: - Details: [[concepts/network-basics]].
+overview: - Details: [[troubleshooting/bottom-up-method]] and [[troubleshooting/tools]].
+overview: - Nine issues with symptom, cause, check and remedy: [[troubleshooting/common-issues]].
+concepts/web-request-journey: What happens when you type `https://developer.mozilla.org/` and press Enter? This page ties all core concepts together.
+troubleshooting/common-issues: Each issue has four parts: symptom, likely cause, how to check, remedy. Facts are cited per bullet. Work through [[troubleshooting/bottom-up-method]] when you do not know where to start. Commands are in [[troubleshooting/tools]].

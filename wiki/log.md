@@ -336,3 +336,11 @@ Append-only. Newest entries at the bottom. Format: `## [date] operation | subjec
 - Uncited lines: 6. All 6 are the known framing or navigation lines (false positives).
 - No wiki page changed.
 
+## [2026-11-25] fix | Tools and publish gate
+
+- `tools/lint_wiki.py` now exits with code 1 when findings remain. Before, it always exited with code 0.
+- Added `tools/lint_allowlist.txt` with the 6 known framing and navigation lines. The lint skips them. Result: 0 findings, exit code 0.
+- `tools/check_deck.py` now accepts the `OWNER` placeholder or a real GitHub account name in `WIKI_BASE`. Before, a real name failed the check. The check is renamed from `owner-placeholder` to `wiki-base`.
+- `.github/workflows/pages.yml` runs both tools before the deploy. A failure stops the deploy.
+- `AGENTS.md` now lists the `build` and `check` operations and the deck build procedure.
+- No wiki content page changed.
